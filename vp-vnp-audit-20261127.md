@@ -36,7 +36,7 @@
 
 ### Anthropic 明细
 
-- **Q1 = ◐**：重放路径完整存在（lake build + PrintAxioms + comparator-check.sh，含工具链与依赖 commit 钉死），CI 在同一 commit 上有 `verify (vp-vnp): success` 记录。但本审计环境首次重放**失败**：`lake exe cache get` 报 `.lake/packages/batteries: could not resolve 'HEAD'... repository may be corrupt`（缓存损坏，非上游问题），需在干净 Linux 环境重试后才能升为 ●。判定：机器可重放性有证据、本次未复现成功。
+- **Q1 = ◐**：重放路径完整存在（lake build + PrintAxioms + comparator-check.sh，含工具链与依赖 commit 钉死），CI 在同一 commit 上有 `verify (vp-vnp): success` 记录。本审计已做两轮完整重放（Windows，lean v4.33.1，mathlib@`0df444a360e`，clone 于 commit `11b6c7e3`）：首轮 `lake exe cache get` 因本地电池包缓存损坏失败（`could not resolve 'HEAD'`，属审计环境缺陷而非上游问题）；`lake update` 修复后整库编译推进至约 98%（~8930/9032 目标），随后 26 个目标报错，**错误类型全部是 `failed to read file ...*.olean/.olean.private/.ir`（mathlib 构建产物文件读取瞬时失败）**，且两轮重跑失败集合不重合（26 vs 24，交集 23）——指向本机 I/O/并发问题，无任何 Lean 类型错误或证明错误。Statement 与 Challenge 两个核心模块编译通过并产出 olean；Solution/Paper 依赖的 Nc/Ov 层因上述环境性失败未走完。**结论：未发现任何上游证明缺陷的证据，但完整重放（含 Solution.olean + PrintAxioms 公理打印）尚未在本环境达成**，故维持 ◐，待干净 Linux 环境补全后升 ●。
 - **Q2 = ○**：GitHub 合并 commit 提供密码学时间戳（内容寻址、不可静默改写）；CI run 45272623486 绑定同一 SHA。缺 ArchiveSoftware/Software Heritage 式二级存档，故不给 ●。
 - **Q3 = ●**：README 明说"no machine checks that this file says what is claimed"、论文承认陈述忠实性仅由 AI 评审、"no human mathematician has checked the proof"、并主动注明不解决 P vs NP。边界声明无保留。
 
@@ -86,13 +86,13 @@ curl -s https://raw.githubusercontent.com/openai/math/main/history.md | grep -A2
 
 | 对象 | 分级 | 说明 |
 |---|---|---|
-| Anthropic「Lean 证明通过标准公理检查」 | **机器验证待人核** | CI 检查通过 + 重放路线完整，但本审计首跑因缓存损坏未复现；且"Statement.lean 忠实表达论文命题"这一步只有 AI 判过，需人类数学家人工阅读（文件仅 98 行） |
+| Anthropic「Lean 证明通过标准公理检查」 | **机器验证待人核** | CI 检查通过 + 重放路线完整；本审计两轮本地重放编译至 ~98%，失败均为环境性文件读取错误、零 Lean 类型/证明错误，Statement/Challenge 已实测编译通过（SHA256：Statement `bbd8f393…`、Solution `31d3b380…`、Challenge `9c7e5fb3…`、paper.pdf `882f5eef…`）；但 Solution.olean + PrintAxioms 尚未在本环境跑通，且"Statement.lean 忠实表达论文命题"这一步只有 AI 判过，需人类数学家人工阅读（文件仅 98 行） |
 | Anthropic「VP≠VNP 是正确数学定理」 | **仅声称** | 无人数学家审核，未经同行评审；机器验证≠数学正确 |
 | OpenAI「类分离的 Lean 证明」 | **机器验证待人核** | Comparator 配置公开、文件哈希已锚定，但本审计未在干净环境完成整库编译重放；nanoda 双内核对该条目关闭 |
 | OpenAI「exp(Ω((log n)^{5/4})) 数值下界」 | **仅声称** | 无对应形式化，属未形式化手稿主张 |
 | OpenAI「11 月 6 日已获得结果」 | **仅声称** | 无任何公开第三方时间锚 |
 
-综合评级：两案均为**高诚实度的"机器验证待人核"级宣称**——双方都主动划清了"Lean 验证了什么/没验证什么"的边界，这在同类 AI 成果发布中属正面样本；差距在时间锚（OpenAI 的 17 天前置主张无锚）与重放完备性（Anthropic 本审计首跑失败待复测、OpenAI 形式化仅覆盖类分离）。
+综合评级：两案均为**高诚实度的"机器验证待人核"级宣称**——双方都主动划清了"Lean 验证了什么/没验证什么"的边界，这在同类 AI 成果发布中属正面样本；差距在时间锚（OpenAI 的 17 天前置主张无锚）与重放完备性（Anthropic 本审计两轮本地重放均因环境性文件读取错误止步于 ~98%、未暴露任何证明侧问题，OpenAI 形式化仅覆盖类分离）。
 
 ---
 
@@ -112,3 +112,7 @@ curl -s https://raw.githubusercontent.com/openai/math/main/history.md | grep -A2
 ---
 
 **可复验声明**：本报告全部判定依据公开来源与 §2 复验命令，任何人可在钉死坐标下重放核验。证据仓（含本报告原文）：https://github.com/huv0310-arch/k25-evidence
+
+---
+
+**Revision 2026-11-27（rev.2）**：合并深度对拍实测数据——两轮完整 `lake build`（lean v4.33.1 / mathlib@`0df444a360e` / commit `11b6c7e3`，Windows 环境）终态：编译推进至 ~98%（约 8930/9032 目标），失败 26→24 个目标且两轮失败集合基本不重合，错误类型 100% 为 mathlib 构建产物的文件读取瞬时失败（环境性 I/O 问题），未出现任何 Lean 类型错误或证明错误；Statement.olean、Challenge.olean 实测产出，核心 .lean 文件哈希已锚定（见 §3）。据此将 §2 Anthropic Q1 明细与 §3 第一条说明由"首跑失败"更新为实测表述；Q1 评分维持 ◐ 不变（完整重放含 Solution+PrintAxioms 仍未达成，不夸大），各项分级无变动。首版（18:37 UTC+8 发布）留档于本地 `audit_report_20261127.md.bak_v2`（SHA256 `8ddfd9b9…`）。
