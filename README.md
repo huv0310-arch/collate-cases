@@ -37,6 +37,15 @@ entries=510 neg=505 sat_runs=4 distinct_masks=505 refuted=505 survived=0
 In short: a clean, reproducible record of a null result plus the exact inputs that
 produced it. Useful as a template for how to publish negative-search evidence.
 
+## Audit methodology
+
+Each file in this repository is an *evidence case*: raw, replayable data plus the
+exact inputs that produced it. The companion procedure for turning such evidence
+into a public audit verdict — claim scoring, cross-checking independent replays,
+and maintaining an append-only correction trail — ships with a separate release.
+Until then, treat these cases as open data: run `replay.py`, check the hashes,
+and form your own judgment. That is the point.
+
 ## License
 
 Public domain (CC0).
