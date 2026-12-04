@@ -1,0 +1,7 @@
+# case anchors — batch v4-demos-20261204, anchored: 2026-12-04 (paths relative to cases/)
+ac4c9044f5956645887bad0f272076ab8fc5642d9299138281daffc175818edd *antipode-identity/data/synthetic_antipode_pairs.jsonl
+048d482b7b5bae1f0eff8e11a98f76192d5b6e9ebd6a8fbecb029b1939e3cb72 *antipode-identity/README.md
+8129b58f742e1183ac32bda9e7114f48647247fa1cd13374c5985bbdbbc842ec *antipode-identity/recalc.py
+492af59561c84e263388cc73fc7af755d54f5e8ca531de397b59dcde0cccd6fa *band-046-048/data/synthetic_rule_model_ledger.jsonl
+c8b5650a5cb8768a3445cab36374b37d755cb3cee58c147aa872765f4858a894 *band-046-048/README.md
+c64fea6e75fb94fca3b2a3f75867ee1e9efe1caaa9e02ea048ff5cdf07c9a4dc *band-046-048/recalc.py
